@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LoveOS Icon Generator (Luxury)</title>
+  <style>
+    body{font-family:system-ui,sans-serif;background:#0b0c17;color:#fff;display:grid;place-items:center;min-height:100vh;padding:20px}
+    .box{max-width:760px;width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+    h1{font-size:18px;margin:0 0 10px}
+    p{opacity:.85;font-size:13px;line-height:1.5}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    input{flex:1 1 260px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.10);color:#fff;outline:none}
+    button{padding:12px 14px;border-radius:12px;border:none;background:linear-gradient(135deg,#ff4d88,#6a5cff);color:#fff;font-weight:900;cursor:pointer}
+    canvas{width:190px;height:190px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);margin-top:14px}
+    .small{font-size:12px;opacity:.75;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Luxury Love Icon 💛</h1>
+    <p>Default is <b>Lukmon</b> and <b>Fareeda</b>. Click “Generate & Download” to get: icon-192.png, icon-512.png, apple-touch-icon.png</p>
+
+    <div class="row">
+      <input id="name1" placeholder="First name" value="Lukmon" />
+      <input id="name2" placeholder="Second name" value="Fareeda" />
+      <button id="go">Generate & Download</button>
+    </div>
+
+    <canvas id="preview" width="512" height="512"></canvas>
+    <div class="small">Tip: keep names short for best fit. This version auto-resizes text.</div>
+  </div>
+
+  <script>
+    const preview = document.getElementById("preview");
+    const ctx = preview.getContext("2d");
+
+    function rr(ctx, x, y, w, h, r){
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r);
+      ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+    }
+
+    function fitFont(g, text, maxWidth, startPx, minPx, weight=900){
+      let px = startPx;
+      while(px > minPx){
+        g.font = `${weight} ${px}px system-ui`;
+        if(g.measureText(text).width <= maxWidth) break;
+        px -= 2;
+      }
+      return px;
+    }
+
+    function goldGradient(g, size){
+      const grd = g.createLinearGradient(size*0.25, size*0.25, size*0.75, size*0.9);
+      grd.addColorStop(0, "#fff2b8");
+      grd.addColorStop(0.35, "#ffd86b");
+      grd.addColorStop(0.65, "#f3b13d");
+      grd.addColorStop(1, "#b8791f");
+      return grd;
+    }
+
+    function drawLuxuryIcon(size, topText, bottomText){
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const g = c.getContext("2d");
+
+      // --- Background: deep luxury gradient ---
+      const bg = g.createRadialGradient(size*0.35, size*0.25, size*0.1, size*0.65, size*0.75, size*0.95);
+      bg.addColorStop(0, "#2b1b3c");   // purple
+      bg.addColorStop(0.45, "#101026"); // deep
+      bg.addColorStop(1, "#070815");   // near-black
+
+      rr(g, 0, 0, size, size, Math.floor(size*0.22));
+      g.fillStyle = bg;
+      g.fill();
+
+      // subtle vignette
+      g.save();
+      g.globalAlpha = 0.35;
+      const vig = g.createRadialGradient(size/2, size/2, size*0.25, size/2, size/2, size*0.75);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.65)");
+      rr(g, 0, 0, size, size, Math.floor(size*0.22));
+      g.fillStyle = vig;
+      g.fill();
+      g.restore();
+
+      // --- Glass highlight (top) ---
+      g.save();
+      g.globalAlpha = 0.14;
+      rr(g, size*0.07, size*0.08, size*0.86, size*0.40, Math.floor(size*0.18));
+      g.fillStyle = "#ffffff";
+      g.fill();
+      g.restore();
+
+      // --- Gold ring behind heart ---
+      g.save();
+      g.translate(size/2, size/2 + size*0.02);
+      g.globalAlpha = 0.22;
+      g.strokeStyle = goldGradient(g, size);
+      g.lineWidth = Math.max(3, Math.floor(size*0.018));
+      g.beginPath();
+      g.arc(0, 0, size*0.21, 0, Math.PI*2);
+      g.stroke();
+      g.restore();
+
+      // --- Heart shape (gold) ---
+      function drawHeart(g, cx, cy, s){
+        g.save();
+        g.translate(cx, cy);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.bezierCurveTo(0, -s, -s*1.35, -s, -s*1.35, 0);
+        g.bezierCurveTo(-s*1.35, s*1.1, 0, s*1.4, 0, s*2.0);
+        g.bezierCurveTo(0, s*1.4, s*1.35, s*1.1, s*1.35, 0);
+        g.bezierCurveTo(s*1.35, -s, 0, -s, 0, 0);
+        g.closePath();
+
+        g.shadowColor = "rgba(0,0,0,.55)";
+        g.shadowBlur = Math.floor(size*0.06);
+        g.fillStyle = goldGradient(g, size);
+        g.fill();
+
+        // shiny highlight stroke
+        g.shadowBlur = 0;
+        g.globalAlpha = 0.35;
+        g.strokeStyle = "rgba(255,255,255,.7)";
+        g.lineWidth = Math.max(2, Math.floor(size*0.006));
+        g.stroke();
+        g.restore();
+      }
+
+      drawHeart(g, size/2, size/2 + size*0.02, size*0.16);
+
+      // --- Names (two lines) ---
+      const t1 = (topText || "Lukmon").trim().toUpperCase().slice(0, 16);
+      const t2 = ("& " + (bottomText || "Fareeda").trim()).toUpperCase().slice(0, 18);
+
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const maxW = size * 0.82;
+
+      // top line
+      const topPx = fitFont(g, t1, maxW, Math.floor(size*0.115), Math.floor(size*0.07), 950);
+      g.font = `950 ${topPx}px system-ui`;
+      g.fillStyle = "rgba(255,255,255,.96)";
+      g.shadowColor = "rgba(0,0,0,.45)";
+      g.shadowBlur = Math.floor(size*0.02);
+      g.fillText(t1, size/2, size*0.76);
+
+      // bottom line
+      g.shadowBlur = Math.floor(size*0.018);
+      const botPx = fitFont(g, t2, maxW, Math.floor(size*0.095), Math.floor(size*0.06), 900);
+      g.font = `900 ${botPx}px system-ui`;
+      g.globalAlpha = 0.94;
+      g.fillText(t2, size/2, size*0.86);
+
+      // tiny accent
+      g.globalAlpha = 0.78;
+      g.shadowBlur = 0;
+      g.font = `800 ${Math.floor(size*0.055)}px system-ui`;
+      g.fillText("LOVEOS", size/2, size*0.93);
+
+      return c;
+    }
+
+    function downloadCanvas(canvas, filename){
+      canvas.toBlob((blob) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 600);
+      }, "image/png");
+    }
+
+    function renderPreview(){
+      const n1 = document.getElementById("name1").value;
+      const n2 = document.getElementById("name2").value;
+      const c = drawLuxuryIcon(512, n1, n2);
+      ctx.clearRect(0,0,512,512);
+      ctx.drawImage(c, 0, 0);
+    }
+
+    renderPreview();
+    document.getElementById("name1").addEventListener("input", renderPreview);
+    document.getElementById("name2").addEventListener("input", renderPreview);
+
+    document.getElementById("go").addEventListener("click", () => {
+      const n1 = document.getElementById("name1").value;
+      const n2 = document.getElementById("name2").value;
+
+      const icon512 = drawLuxuryIcon(512, n1, n2);
+      const icon192 = drawLuxuryIcon(192, n1, n2);
+      const apple  = drawLuxuryIcon(180, n1, n2);
+
+      downloadCanvas(icon512, "icon-512.png");
+      downloadCanvas(icon192, "icon-192.png");
+      downloadCanvas(apple,  "apple-touch-icon.png");
+    });
+  </script>
+</body>
+</html>

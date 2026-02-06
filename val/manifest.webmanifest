@@ -1,0 +1,22 @@
+{
+  "name": "Lukmon 💗 Fareeda",
+  "short_name": "L 💗 F",
+  "description": "A Valentine surprise app 💗",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101026",
+  "theme_color": "#ff4d88",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
