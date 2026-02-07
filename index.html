@@ -203,14 +203,18 @@
       overflow: hidden;
     }
 
-    /* ✅ LoveBox reveal animation */
     .loveBox.show{ animation: popIn .45s ease both; }
     @keyframes popIn{
       from{ transform: translateY(10px) scale(.98); opacity: 0; }
       to{ transform: translateY(0) scale(1); opacity: 1; }
     }
 
-    /* ✅ Heartbeat glow ONLY in Valentine mode */
+    .fadeIn{ animation: fadeInUp .55s ease both; }
+    @keyframes fadeInUp{
+      from{ opacity:0; transform: translateY(10px); }
+      to{ opacity:1; transform: translateY(0px); }
+    }
+
     body.valentine .phone{
       box-shadow: 0 18px 60px rgba(0,0,0,.35), 0 0 45px rgba(255,77,136,.25);
       animation: heartBeatGlow 1.6s ease-in-out infinite;
@@ -245,6 +249,10 @@
       font-weight: 850;
       font-size: 12px;
       min-width: 90px;
+      display:inline-flex;
+      justify-content:center;
+      align-items:center;
+      text-decoration:none;
     }
     .miniBtn:active{ transform: scale(.98); }
 
@@ -363,7 +371,6 @@
       z-index: 2;
     }
 
-    /* ✅ Confetti canvas overlay */
     #confettiCanvas{
       position: fixed;
       inset: 0;
@@ -373,7 +380,6 @@
       z-index: 9999;
     }
 
-    /* ✅ Sparkle trail */
     .sparkle{
       position: fixed;
       left: 0; top: 0;
@@ -390,12 +396,84 @@
       100%{ opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); }
     }
 
+    .replyInput{
+      width:100%;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.10);
+      color:#fff;
+      outline:none;
+      font-weight:750;
+      text-transform:none;
+      letter-spacing:.2px;
+    }
+
+    .autoSave{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      font-size:12px;
+      opacity:.9;
+    }
+
+    .toggle{
+      width: 52px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.16);
+      position: relative;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .toggle::after{
+      content:"";
+      position:absolute;
+      top: 50%;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      transform: translateY(-50%);
+      transition: left .18s ease;
+    }
+    .toggle.on::after{ left: 27px; }
+    .toggleLabel{ font-weight: 850; }
+
+    /* ✅ Toast popup */
+    .toast{
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16,16,38,.7);
+      border: 1px solid rgba(255,255,255,.18);
+      padding: 12px 14px;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      z-index: 99999;
+      display:none;
+      max-width: min(520px, 92vw);
+    }
+    .toast.show{ display:block; animation: fadeInUp .4s ease both; }
+
     @media (prefers-reduced-motion: reduce){
       .glow{ animation:none; }
       .heart{ animation:none; }
       .pulseDot{ animation:none; }
       body.valentine .phone{ animation:none; }
       .loveBox.show{ animation:none; }
+      .fadeIn{ animation:none; }
+      .sparkle{ animation:none; }
+      .toast.show{ animation:none; }
     }
   </style>
 </head>
@@ -404,7 +482,7 @@
     <div class="glow"></div>
 
     <header>
-      <div class="chip"><span class="dot"></span> LoveOS v1.7</div>
+      <div class="chip"><span class="dot"></span> LoveOS v2.1</div>
       <div class="chip" id="clock">--:--</div>
     </header>
 
@@ -445,9 +523,55 @@
             <span id="waitText">Wait for your surprise on Valentine day 💗</span>
           </div>
 
+          <!-- 💬 Her response box -->
+          <div class="letterCard" id="replyCard" style="display:block; margin-top:12px;">
+            <div class="letterTop">
+              <div class="letterTag">💬 Your Reply</div>
+              <div class="letterBtns">
+                <button class="miniBtn" id="saveReply">Save</button>
+                <button class="miniBtn" id="copyReply">Copy</button>
+                <button class="miniBtn" id="clearReply">Clear</button>
+              </div>
+            </div>
+
+            <p style="opacity:.75;font-size:12px;margin-bottom:8px;">
+              Write something for me… I’ll see it 💗
+            </p>
+
+            <input id="replyInput" class="replyInput" placeholder="Type your message here…" />
+
+            <p id="savedHint" style="margin-top:8px;font-size:12px;opacity:.8;display:none;">
+              ✅ Saved!
+            </p>
+
+            <div class="autoSave">
+              <span class="toggleLabel">Auto-save while typing</span>
+              <div class="toggle" id="autoToggle" role="switch" aria-checked="false" tabindex="0"></div>
+            </div>
+          </div>
+
+          <!-- ✅ WhatsApp CTA (ONLY Feb 14) -->
+          <div class="letterCard" id="whatsCard" style="display:none; margin-top:12px;">
+            <div class="letterTop">
+              <div class="letterTag">📲 Valentine Day</div>
+            </div>
+
+            <p style="opacity:.9;margin-bottom:10px;" id="whatsMsg">
+              💗 Enter my WhatsApp on Valentine’s Day
+            </p>
+
+            <a id="whatsLink" class="miniBtn" target="_blank" rel="noopener" style="width:100%;">
+              Open WhatsApp 💬
+            </a>
+
+            <p style="opacity:.7;font-size:12px;margin-top:8px;">
+              (It will send your saved reply to me automatically.)
+            </p>
+          </div>
+
           <div class="letterCard" id="letterCard">
             <div class="letterTop">
-              <div class="letterTag" id="letterTag">💌 Love Letter 1/10</div>
+              <div class="letterTag" id="letterTag">💌 Love Letter 1/11</div>
               <div class="letterBtns">
                 <button class="miniBtn" id="prevLetter">◀ Prev</button>
                 <button class="miniBtn" id="nextLetter">Next ▶</button>
@@ -482,6 +606,7 @@
   </div>
 
   <canvas id="confettiCanvas"></canvas>
+  <div class="toast" id="toast">💗 Valentine Mode unlocked. Scroll for your letters 💌</div>
 
   <audio id="valSound" preload="auto">
     <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7c3d5b8a7b.mp3" type="audio/mpeg">
@@ -510,7 +635,6 @@
       return "Good evening my heart 🌙💗";
     }
 
-    // Haptic feedback helper
     function haptic(ms=30){
       if(navigator.vibrate) navigator.vibrate(ms);
     }
@@ -572,7 +696,24 @@
     const waitPill = document.getElementById("waitPill");
     const lockBtn = document.getElementById("lockBtn");
 
+    // Reply + WhatsApp refs
+    const replyInput = document.getElementById("replyInput");
+    const saveReply = document.getElementById("saveReply");
+    const copyReply = document.getElementById("copyReply");
+    const clearReply = document.getElementById("clearReply");
+    const savedHint = document.getElementById("savedHint");
+    const autoToggle = document.getElementById("autoToggle");
+    const whatsCard = document.getElementById("whatsCard");
+    const whatsLink = document.getElementById("whatsLink");
+    const toast = document.getElementById("toast");
+
+    // ===== Your unlock code =====
     const SECRET_CODE = "ENIOLA";
+
+    // ✅ Your WhatsApp number
+    // You gave: 09063933018
+    // International format (Nigeria) = 2349063933018
+    const MY_WA_NUMBER = "2349063933018";
 
     // ===== Floating hearts =====
     const hearts = document.getElementById("hearts");
@@ -590,7 +731,7 @@
       }
     }
 
-    // ===== Canvas animation (heart shape normally, 💗 on Feb 14) =====
+    // ===== Canvas animation =====
     const canvas = document.getElementById("heartCanvas");
     const ctx = canvas.getContext("2d");
     const heartChars = ["💗","💗","💖","💕","💘"];
@@ -807,18 +948,15 @@
       if(typingEl) typingEl.style.display = "none";
     }
 
-    function typeText(element, text, speed = 35){
+    function typeText(el, text, speed = 35){
       clearTyping();
       if(typingEl) typingEl.style.display = "block";
-      element.textContent = "";
-
+      el.textContent = "";
       let i = 0;
       typingTimer = setInterval(() => {
-        element.textContent += text[i] ?? "";
+        el.textContent += text[i] ?? "";
         i++;
-        if(i >= text.length){
-          clearTyping();
-        }
+        if(i >= text.length) clearTyping();
       }, speed);
     }
 
@@ -847,18 +985,16 @@
       });
     });
 
-    // Romantic action buttons
+    // Romantic actions
     document.getElementById("romActions").addEventListener("click", (e)=>{
       const btn = e.target.closest("button[data-action]");
       if(!btn) return;
-
       const a = btn.dataset.action;
       const texts = {
         kiss: "💗 A kiss for you 😚",
         hug: "🫂 A warm hug for you 💗",
         miss: "🥺 Missing you… come closer 💗"
       };
-
       message.textContent = texts[a] || "💗";
       popHearts(18);
       haptic(25);
@@ -895,7 +1031,6 @@
       }));
 
       const start = performance.now();
-
       function loop(t){
         const elapsed = t - start;
         cctx.clearRect(0,0,innerWidth,innerHeight);
@@ -920,7 +1055,7 @@
 
           if(p.shape === "rect"){
             cctx.fillRect(-p.r*1.5, -p.r, p.r*3, p.r*2);
-          } else {
+          }else{
             cctx.beginPath();
             cctx.arc(0,0,p.r,0,Math.PI*2);
             cctx.fill();
@@ -932,19 +1067,17 @@
 
         if(elapsed < durationMs && confettiPieces.length){
           confettiRAF = requestAnimationFrame(loop);
-        } else {
+        }else{
           cctx.clearRect(0,0,innerWidth,innerHeight);
           confettiPieces = [];
           if(confettiRAF) cancelAnimationFrame(confettiRAF);
           confettiRAF = null;
         }
       }
-
       if(confettiRAF) cancelAnimationFrame(confettiRAF);
       confettiRAF = requestAnimationFrame(loop);
     }
 
-    // Sparkle trail
     const sparkleChars = ["✨","💗","⭐","💖"];
     let lastSparkleAt = 0;
 
@@ -970,6 +1103,121 @@
       if(t) spawnSparkle(t.clientX, t.clientY);
     }, {passive:true});
 
+    // ===== Reply + WhatsApp =====
+    const REPLY_KEY = "val_reply_v1";
+    const AUTO_KEY = "val_autosave_v1";
+
+    function setSavedHint(on=true){
+      savedHint.style.display = on ? "block" : "none";
+      if(on) setTimeout(()=> (savedHint.style.display="none"), 1400);
+    }
+
+    function loadReply(){
+      const v = localStorage.getItem(REPLY_KEY) || "";
+      replyInput.value = v;
+      return v;
+    }
+
+    function saveReplyText(silent=false){
+      const text = (replyInput.value || "").trim();
+      localStorage.setItem(REPLY_KEY, text);
+      if(!silent) setSavedHint(true);
+      return text;
+    }
+
+    function clearReplyText(){
+      localStorage.removeItem(REPLY_KEY);
+      replyInput.value = "";
+      setSavedHint(true);
+      haptic(15);
+    }
+
+    function updateWhatsButton(){
+      const reply = (localStorage.getItem(REPLY_KEY) || "").trim();
+      whatsLink.textContent = reply ? "Send my reply 💗" : "Open WhatsApp 💬";
+    }
+
+    function buildWhatsAppLink(){
+      const reply = (localStorage.getItem(REPLY_KEY) || "").trim();
+      const text = reply ? `My reply 💗: ${reply}` : "Happy Valentine’s Day 💗";
+      whatsLink.href = `https://wa.me/${MY_WA_NUMBER}?text=${encodeURIComponent(text)}`;
+      updateWhatsButton();
+    }
+
+    // Copy reply
+    copyReply.addEventListener("click", async () => {
+      const text = (replyInput.value || "").trim();
+      if(!text){
+        savedHint.textContent = "Type something first 💗";
+        setSavedHint(true);
+        savedHint.textContent = "✅ Saved!";
+        return;
+      }
+      try{
+        await navigator.clipboard.writeText(text);
+        savedHint.textContent = "✅ Copied!";
+        setSavedHint(true);
+        savedHint.textContent = "✅ Saved!";
+        haptic(20);
+      }catch{
+        alert("Copy failed. Long press to copy.");
+      }
+    });
+
+    // Auto-save toggle
+    let autoSaveOn = (localStorage.getItem(AUTO_KEY) === "1");
+
+    function renderAutoToggle(){
+      autoToggle.classList.toggle("on", autoSaveOn);
+      autoToggle.setAttribute("aria-checked", autoSaveOn ? "true" : "false");
+    }
+    renderAutoToggle();
+
+    function toggleAutoSave(){
+      autoSaveOn = !autoSaveOn;
+      localStorage.setItem(AUTO_KEY, autoSaveOn ? "1" : "0");
+      renderAutoToggle();
+      setSavedHint(true);
+      haptic(20);
+    }
+
+    autoToggle.addEventListener("click", toggleAutoSave);
+    autoToggle.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        toggleAutoSave();
+      }
+    });
+
+    // Manual save/clear
+    saveReply.addEventListener("click", ()=>{
+      saveReplyText(false);
+      buildWhatsAppLink();
+      haptic(20);
+    });
+    clearReply.addEventListener("click", ()=>{
+      clearReplyText();
+      buildWhatsAppLink();
+    });
+
+    // Auto-save while typing
+    let autoTimer = null;
+    replyInput.addEventListener("input", ()=>{
+      const temp = (replyInput.value || "").trim();
+      whatsLink.textContent = temp ? "Send my reply 💗" : "Open WhatsApp 💬";
+
+      if(!autoSaveOn) return;
+
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(()=>{
+        saveReplyText(true);
+        buildWhatsAppLink();
+      }, 450);
+    });
+
+    loadReply();
+    buildWhatsAppLink();
+
     // ===== Modes =====
     function showWaitMode(){
       document.body.classList.remove("valentine");
@@ -980,7 +1228,10 @@
       message.textContent = "Wait for your surprise on Valentine day 💗";
 
       waitPill.style.display = "flex";
+
       letterCard.style.display = "none";
+      whatsCard.style.display = "none";
+      whatsCard.classList.remove("fadeIn");
       clearLetterRotation();
       clearTyping();
 
@@ -991,6 +1242,7 @@
 
       popHearts(14);
       startAnimation();
+      buildWhatsAppLink();
     }
 
     function showValentineMode(){
@@ -1005,28 +1257,31 @@
       waitPill.style.display = "none";
       letterCard.style.display = "block";
 
+      whatsCard.style.display = "block";
+      whatsCard.classList.add("fadeIn");
+      buildWhatsAppLink();
+
       loveBox.style.display = "block";
       loveBox.classList.add("show");
       lockBtn.style.display = "inline-flex";
       badText.style.display = "none";
 
-      const now = new Date();
-      if(now.getHours() === 0){
-        renderLetter(loveLetters.length - 1);
-      }else{
-        renderLetter(new Date().getMinutes() % loveLetters.length);
-      }
-
+      renderLetter(new Date().getMinutes() % loveLetters.length);
       startLetterRotation();
       popHearts(18);
       startAnimation();
+      startConfettiBurst(1400);
+
+      // ✅ Toast popup only on Feb 14
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 4500);
 
       const valSound = document.getElementById("valSound");
       valSound.volume = 0.35;
       valSound.play().catch(()=>{});
     }
 
-    // ===== Lock / Unlock =====
+    // ===== Unlock / Lock =====
     function unlockManual(){
       const val = (codeInput.value || "").trim().toUpperCase();
 
@@ -1039,7 +1294,7 @@
 
         if(isValentineToday()){
           showValentineMode();
-          startConfettiBurst(1600); // ✅ only on Feb 14 unlock
+          startConfettiBurst(1600);
           haptic(60);
         }else{
           showWaitMode();
@@ -1057,13 +1312,17 @@
       clearHearts();
       clearLetterRotation();
       clearTyping();
+
       letterCard.style.display = "none";
+      whatsCard.style.display = "none";
+      whatsCard.classList.remove("fadeIn");
       waitPill.style.display = "none";
       lockBtn.style.display = "none";
 
       loveBox.style.display = "none";
       loveBox.classList.remove("show");
       badText.style.display = "none";
+
       lockRow.style.display = "flex";
       hintText.style.display = "block";
       codeInput.value = "";
@@ -1073,13 +1332,14 @@
       titleText.textContent = "🔐 Private Message";
       descText.innerHTML = "Only <b>my baby</b> can unlock this. Enter the secret code to continue.";
       haptic(20);
+      buildWhatsAppLink();
     }
 
     unlockBtn.addEventListener("click", unlockManual);
     codeInput.addEventListener("keydown", (e)=>{ if(e.key === "Enter") unlockManual(); });
     lockBtn.addEventListener("click", lockApp);
 
-    // ===== Countdown updates =====
+    // ===== Countdown =====
     function updateAlarm(){
       const now = new Date();
       const diff = VALENTINE_DATE.getTime() - now.getTime();
@@ -1092,7 +1352,12 @@
         return;
       }
 
-      const {days, hrs, mins, secs} = formatCountdown(diff);
+      const s = Math.floor(Math.max(0, diff) / 1000);
+      const days = Math.floor(s / 86400);
+      const hrs = Math.floor((s % 86400) / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+
       alarmChip.textContent =
         `${days}d ${String(hrs).padStart(2,"0")}:${String(mins).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
     }
