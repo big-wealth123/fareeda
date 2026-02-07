@@ -3,21 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Valentine Surprise 💘</title>
-
-  <!-- ✅ PWA / Installable App -->
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ff4d88">
-
-  <!-- ✅ iOS Home Screen support -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="L 💗 F">
-
-
-  <!-- ✅ Icons -->
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>Valentine Surprise 💗</title>
 
   <style>
     :root{
@@ -35,16 +21,16 @@
       min-height: 100dvh;
       display:grid;
       place-items:center;
-      padding: clamp(14px, 3vw, 26px);
+      padding: clamp(12px, 3vw, 26px);
       background: radial-gradient(circle at top, #ff7aa2 0%, #6a5cff 55%, #101026 100%);
       color: #fff;
       overflow-x:hidden;
     }
 
     .phone{
-      width: min(520px, 100%);
+      width: min(560px, 100%);
       border-radius: var(--r);
-      padding: clamp(14px, 2.4vw, 18px);
+      padding: clamp(12px, 2.4vw, 18px);
       background: var(--glass);
       border: 1px solid var(--b1);
       box-shadow: 0 18px 60px rgba(0,0,0,.35);
@@ -119,7 +105,6 @@
       line-height: 1.5;
     }
 
-    /* Alarm banner */
     .alarm{
       margin-top: 12px;
       padding: 12px 12px;
@@ -148,7 +133,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 300px;
+      max-width: min(320px, 52vw);
     }
     .alarm-chip{
       padding: 7px 10px;
@@ -186,7 +171,6 @@
     input::placeholder{ color: rgba(255,255,255,.7); }
 
     button{
-      flex: 0 0 auto;
       padding: 12px 14px;
       border-radius: 14px;
       border: none;
@@ -196,13 +180,13 @@
       font-weight: 900;
       transition: transform .12s ease;
       min-width: 110px;
+      flex: 0 0 auto;
     }
     button:active{ transform: scale(.98); }
 
     @media (max-width: 360px){
       button{ width: 100%; min-width: 0; }
       input{ flex-basis: 100%; }
-      .alarm-sub{ max-width: 170px; }
     }
 
     .hint{ margin-top: 10px; font-size: 12px; opacity: .85; }
@@ -218,12 +202,51 @@
       position: relative;
       overflow: hidden;
     }
+
+    /* ✅ LoveBox reveal animation */
+    .loveBox.show{ animation: popIn .45s ease both; }
+    @keyframes popIn{
+      from{ transform: translateY(10px) scale(.98); opacity: 0; }
+      to{ transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* ✅ Heartbeat glow ONLY in Valentine mode */
+    body.valentine .phone{
+      box-shadow: 0 18px 60px rgba(0,0,0,.35), 0 0 45px rgba(255,77,136,.25);
+      animation: heartBeatGlow 1.6s ease-in-out infinite;
+    }
+    @keyframes heartBeatGlow{
+      0%,100%{ box-shadow: 0 18px 60px rgba(0,0,0,.35), 0 0 35px rgba(255,77,136,.18); }
+      50%{ box-shadow: 0 18px 60px rgba(0,0,0,.35), 0 0 55px rgba(255,77,136,.34); }
+    }
+
+    .loveHeader{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
     .loveTitle{
       font-size: clamp(14px, 3.2vw, 16px);
       font-weight: 950;
-      margin-bottom: 6px;
       line-height: 1.2;
+      margin: 0;
     }
+
+    .miniBtn{
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.10);
+      color:#fff;
+      cursor:pointer;
+      font-weight: 850;
+      font-size: 12px;
+      min-width: 90px;
+    }
+    .miniBtn:active{ transform: scale(.98); }
 
     .statusPill{
       margin-top: 10px;
@@ -251,7 +274,6 @@
       50%{ transform: scale(1.35); opacity: 1; }
     }
 
-    /* Letter card shown ONLY Feb 14 */
     .letterCard{
       margin-top: 10px;
       padding: 12px;
@@ -274,21 +296,14 @@
       border: 1px solid rgba(255,255,255,.14);
       white-space: nowrap;
     }
-    .letterBtns{
-      display:flex; gap:8px; flex-wrap: wrap;
+    .letterBtns{ display:flex; gap:8px; flex-wrap: wrap; }
+
+    .typing{
+      font-size:12px;
+      opacity:.7;
+      display:none;
+      margin: 2px 0 6px 0;
     }
-    .miniBtn{
-      padding: 9px 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.10);
-      color:#fff;
-      cursor:pointer;
-      font-weight: 850;
-      font-size: 12px;
-      flex: 0 0 auto;
-    }
-    .miniBtn:active{ transform: scale(.98); }
 
     .mini{ margin-top: 10px; display:flex; gap:10px; flex-wrap: wrap; }
     .pill{
@@ -302,6 +317,17 @@
       flex: 1 1 auto;
       text-align:center;
       min-width: 120px;
+    }
+
+    .romActions{
+      margin-top:10px;
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+    }
+    .romActions .miniBtn{
+      flex: 1 1 140px;
+      min-width: 140px;
     }
 
     .hearts{ position:absolute; inset:0; pointer-events:none; opacity:.65; }
@@ -319,27 +345,57 @@
 
     #heartCanvas{
       width:100%;
-      height: clamp(200px, 32vh, 280px);
+      height: clamp(200px, 34vh, 300px);
       display:block;
       margin-top:12px;
       border-radius:16px;
       background: rgba(255,255,255,.06);
       border: 1px solid var(--b2);
+      touch-action: manipulation;
     }
 
     footer{
       margin-top: 14px;
-      opacity:.75;
+      opacity:.78;
       font-size: 11px;
       text-align:center;
       position: relative;
       z-index: 2;
     }
 
+    /* ✅ Confetti canvas overlay */
+    #confettiCanvas{
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ✅ Sparkle trail */
+    .sparkle{
+      position: fixed;
+      left: 0; top: 0;
+      font-size: 14px;
+      pointer-events:none;
+      transform: translate(-50%, -50%);
+      animation: sparkleOut .65s ease-out forwards;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.25));
+      z-index: 9998;
+    }
+    @keyframes sparkleOut{
+      0%{ opacity: 0; transform: translate(-50%,-50%) scale(.7); }
+      25%{ opacity: 1; }
+      100%{ opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); }
+    }
+
     @media (prefers-reduced-motion: reduce){
       .glow{ animation:none; }
       .heart{ animation:none; }
       .pulseDot{ animation:none; }
+      body.valentine .phone{ animation:none; }
+      .loveBox.show{ animation:none; }
     }
   </style>
 </head>
@@ -348,7 +404,7 @@
     <div class="glow"></div>
 
     <header>
-      <div class="chip"><span class="dot"></span> LoveOS v1.4</div>
+      <div class="chip"><span class="dot"></span> LoveOS v1.7</div>
       <div class="chip" id="clock">--:--</div>
     </header>
 
@@ -356,7 +412,6 @@
       <h1 id="titleText">🔐 Private Message</h1>
       <p id="descText">Only <b>my baby</b> can unlock this. Enter the secret code to continue.</p>
 
-      <!-- Alarm / Countdown -->
       <div class="alarm" id="alarmBox" aria-live="polite">
         <div class="alarm-left">
           <div class="alarm-icon" id="alarmIcon">⏰</div>
@@ -378,19 +433,18 @@
         <div class="bad" id="badText">Wrong code 😭 Try again.</div>
 
         <div class="loveBox" id="loveBox">
-          <div class="loveTitle" id="loveTitle">✅ Access Granted 💘</div>
-
-          <p id="message">
-            You unlocked the surprise system 💖
-          </p>
-
-          <!-- This shows after unlock (before Feb 14) -->
-          <div class="statusPill" id="waitPill" style="display:none;">
-            <span class="pulseDot"></span>
-            <span id="waitText">Wait for your surprise on Valentine day 💘</span>
+          <div class="loveHeader">
+            <div class="loveTitle" id="loveTitle">✅ Access Granted 💗</div>
+            <button class="miniBtn" id="lockBtn" style="display:none;">🔒 Lock</button>
           </div>
 
-          <!-- Feb 14 Love Letters ONLY -->
+          <p id="message">You unlocked the surprise system 💗</p>
+
+          <div class="statusPill" id="waitPill" style="display:none;">
+            <span class="pulseDot"></span>
+            <span id="waitText">Wait for your surprise on Valentine day 💗</span>
+          </div>
+
           <div class="letterCard" id="letterCard">
             <div class="letterTop">
               <div class="letterTag" id="letterTag">💌 Love Letter 1/10</div>
@@ -400,14 +454,22 @@
                 <button class="miniBtn" id="randomLetter">🎲 Random</button>
               </div>
             </div>
+
+            <div class="typing" id="typing">typing… 💬</div>
             <p id="letterText"></p>
           </div>
 
           <div class="mini">
             <div class="pill" data-msg="You’re my favorite notification 💌">Tap me 💌</div>
-            <div class="pill" data-msg="If love was code, you’re my main function 💻❤️">Tap me 💻</div>
+            <div class="pill" data-msg="If love was code, you’re my main function 💻💗">Tap me 💻</div>
             <div class="pill" data-msg="I’d still pick you in every timeline 🕰️✨">Tap me 🕰️</div>
-            <div class="pill" data-msg="Happy Valentine’s, my baby 💖">Tap me 💖</div>
+            <div class="pill" data-msg="Happy Valentine’s, my baby 💗">Tap me 💗</div>
+          </div>
+
+          <div class="romActions" id="romActions">
+            <button class="miniBtn" data-action="kiss">💗 Send a kiss</button>
+            <button class="miniBtn" data-action="hug">🫂 Send a hug</button>
+            <button class="miniBtn" data-action="miss">🥺 I miss you</button>
           </div>
 
           <div class="hearts" id="hearts"></div>
@@ -415,11 +477,12 @@
         </div>
       </div>
 
-      <footer>Made with ❤️ </footer>
+      <footer>Made with 💗 — I choose you, always.</footer>
     </div>
   </div>
 
-  <!-- Optional: sound only on Feb 14 (plays after the page is already interacted with) -->
+  <canvas id="confettiCanvas"></canvas>
+
   <audio id="valSound" preload="auto">
     <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7c3d5b8a7b.mp3" type="audio/mpeg">
   </audio>
@@ -434,11 +497,23 @@
     function getValentineDate(){
       const now = new Date();
       let year = now.getFullYear();
-      let target = new Date(year, 1, 14, 0, 0, 0); // Feb 14 00:00
+      let target = new Date(year, 1, 14, 0, 0, 0);
       if(now > target) target = new Date(year + 1, 1, 14, 0, 0, 0);
       return target;
     }
     const VALENTINE_DATE = getValentineDate();
+
+    function timeGreeting(){
+      const h = new Date().getHours();
+      if(h < 12) return "Good morning my love ☀️💗";
+      if(h < 18) return "Good afternoon my baby 💞";
+      return "Good evening my heart 🌙💗";
+    }
+
+    // Haptic feedback helper
+    function haptic(ms=30){
+      if(navigator.vibrate) navigator.vibrate(ms);
+    }
 
     // ===== live clock =====
     const clock = document.getElementById("clock");
@@ -460,8 +535,8 @@
       "Love loading... 💗",
       "Preparing surprise... 🎁",
       "Almost there... 💞",
-      "Don’t blink 😌💘",
-      "Your valentine is coming… 💖",
+      "Don’t blink 😌💗",
+      "Your valentine is coming… 💗",
       "Heartbeats syncing… 💓",
       "LoveOS upgrading… ✨"
     ];
@@ -483,9 +558,11 @@
       return {days, hrs, mins, secs};
     }
 
-    // ===== Lock / Surprise UI refs =====
+    // ===== UI refs =====
     const titleText = document.getElementById("titleText");
     const descText = document.getElementById("descText");
+    const lockRow = document.getElementById("lockRow");
+    const hintText = document.getElementById("hintText");
     const unlockBtn = document.getElementById("unlockBtn");
     const codeInput = document.getElementById("code");
     const loveBox = document.getElementById("loveBox");
@@ -493,17 +570,18 @@
     const loveTitle = document.getElementById("loveTitle");
     const message = document.getElementById("message");
     const waitPill = document.getElementById("waitPill");
+    const lockBtn = document.getElementById("lockBtn");
 
-    // ===== Your unlock code =====
     const SECRET_CODE = "ENIOLA";
 
-    // ===== Floating pop hearts =====
+    // ===== Floating hearts =====
     const hearts = document.getElementById("hearts");
+    function clearHearts(){ hearts.innerHTML = ""; }
     function popHearts(count = 12){
       for(let i=0; i<count; i++){
         const s = document.createElement("div");
         s.className = "heart";
-        s.textContent = ["💗","💘","💖","💕","❤️"][Math.floor(Math.random()*5)];
+        s.textContent = ["💗","💗","💗","💕","💖"][Math.floor(Math.random()*5)];
         s.style.left = Math.random()*100 + "%";
         s.style.bottom = "-10px";
         s.style.animationDelay = (Math.random()*0.4) + "s";
@@ -512,20 +590,21 @@
       }
     }
 
-    // ===== Canvas formation (heart shape normally, LOVE on Feb 14) =====
+    // ===== Canvas animation (heart shape normally, 💗 on Feb 14) =====
     const canvas = document.getElementById("heartCanvas");
     const ctx = canvas.getContext("2d");
-
-    const heartChars = ["💗","💘","💖","💕","❤️"];
+    const heartChars = ["💗","💗","💖","💕","💘"];
     const particles = [];
     let startTime = null;
     let running = false;
+    let rafId = null;
 
     function resizeCanvas(){
       const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.floor(rect.width * devicePixelRatio);
-      canvas.height = Math.floor(rect.height * devicePixelRatio);
-      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function heartPoint(t){
@@ -544,28 +623,32 @@
       return targets;
     }
 
-    function makeLoveTargets(text){
+    function makeTextTargets(text){
       const rect = canvas.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
+      const w = Math.floor(rect.width);
+      const h = Math.floor(rect.height);
 
-      const size = Math.max(42, Math.floor(Math.min(w, h) * 0.34));
-      ctx.clearRect(0,0,w,h);
-      ctx.font = `900 ${size}px system-ui`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, w/2, h/2 + 8);
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const g = off.getContext("2d");
+
+      const size = Math.max(42, Math.floor(Math.min(w, h) * 0.40));
+      g.clearRect(0,0,w,h);
+      g.font = `900 ${size}px system-ui`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "#fff";
+      g.fillText(text, w/2, h/2 + 8);
 
       const gap = 7;
       const points = [];
-      const img = ctx.getImageData(0,0,Math.floor(w),Math.floor(h)).data;
+      const img = g.getImageData(0,0,w,h).data;
 
       for(let y=0; y<h; y+=gap){
         for(let x=0; x<w; x+=gap){
-          const idx = (Math.floor(y)*Math.floor(w) + Math.floor(x)) * 4 + 3;
-          if(img[idx] > 120){
-            points.push({ x, y });
-          }
+          const idx = (y*w + x) * 4 + 3;
+          if(img[idx] > 120) points.push({ x, y });
         }
       }
       return points;
@@ -577,7 +660,8 @@
       const w = rect.width;
       const h = rect.height;
 
-      for(let i=0; i<150; i++){
+      const count = Math.max(120, Math.min(190, Math.floor(w * h / 1200)));
+      for(let i=0; i<count; i++){
         particles.push({
           x: Math.random() * w,
           y: Math.random() * h,
@@ -600,7 +684,7 @@
 
       let targets = [];
       if(isValentineToday()){
-        targets = makeLoveTargets("LOVE");
+        targets = makeTextTargets("💗");
       }else{
         targets = makeHeartTargets(particles.length, cx, cy, Math.min(w,h)/38);
       }
@@ -608,12 +692,10 @@
       while(targets.length < particles.length){
         targets.push(targets[Math.floor(Math.random()*targets.length)]);
       }
-
       for(let i=targets.length-1; i>0; i--){
         const j = Math.floor(Math.random()*(i+1));
         [targets[i], targets[j]] = [targets[j], targets[i]];
       }
-
       particles.forEach((p, i)=>{
         p.tx = targets[i].x;
         p.ty = targets[i].y;
@@ -622,10 +704,7 @@
 
     function drawCanvas(){
       const rect = canvas.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-
-      ctx.clearRect(0,0,w,h);
+      ctx.clearRect(0,0,rect.width,rect.height);
       particles.forEach(p=>{
         ctx.font = `${p.size}px system-ui`;
         ctx.textAlign = "center";
@@ -636,6 +715,7 @@
 
     function animate(ts){
       if(!running) return;
+
       if(!startTime) startTime = ts;
       const elapsed = (ts - startTime) / 1000;
 
@@ -665,16 +745,25 @@
       });
 
       drawCanvas();
-      requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
     }
 
     function startAnimation(){
-      running = true;
       resizeCanvas();
       initParticles();
       setTargets();
       startTime = null;
-      requestAnimationFrame(animate);
+      running = true;
+      if(rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(animate);
+    }
+
+    function stopAnimation(){
+      running = false;
+      if(rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0,0,rect.width,rect.height);
     }
 
     window.addEventListener("resize", () => {
@@ -683,37 +772,53 @@
       setTargets();
     });
 
-    // ===== Love letters (ONLY Feb 14) =====
+    // ===== Letters (Feb 14 only) =====
     const letterCard = document.getElementById("letterCard");
     const letterTag = document.getElementById("letterTag");
     const letterText = document.getElementById("letterText");
+    const typingEl = document.getElementById("typing");
     const prevLetter = document.getElementById("prevLetter");
     const nextLetter = document.getElementById("nextLetter");
     const randomLetter = document.getElementById("randomLetter");
 
     const loveLetters = [
       "Today I’m not just saying I love you — I’m saying I’m grateful I met you. You make life softer and brighter.",
-      "If my heart had a home screen, you’d be my favorite app — always open, always loved 💖",
+      "If my heart had a home screen, you’d be my favorite app — always open, always loved 💗",
       "You’re the kind of person I’d choose even on the hard days. Especially on the hard days.",
       "I love the way you exist — the way you try, the way you care, the way you don’t give up.",
       "You’re my peace in a noisy world. My calm. My safe place. My person.",
       "I don’t need perfect moments. I just need moments with you — and somehow they become perfect.",
       "I’m proud of you. Of your heart, your growth, your dreams. I’m always cheering for you.",
-      "If love was code, you’d be my main function — everything good starts from you 💻❤️",
+      "If love was code, you’d be my main function — everything good starts from you 💻💗",
       "Your smile is my favorite notification. Your voice is my favorite sound.",
-      "Happy Valentine’s Day 💘 I’ll keep choosing you — in every timeline, every year, every version of me."
+      "Happy Valentine’s Day 💗 I’ll keep choosing you — in every timeline, every year, every version of me.",
+      "At exactly midnight… I just want you to know: you’re my favorite blessing 💗"
     ];
 
     let letterIndex = 0;
     let rotateTimer = null;
+    let typingTimer = null;
+
+    function clearLetterRotation(){
+      if(rotateTimer){ clearInterval(rotateTimer); rotateTimer = null; }
+    }
+    function clearTyping(){
+      if(typingTimer){ clearInterval(typingTimer); typingTimer = null; }
+      if(typingEl) typingEl.style.display = "none";
+    }
 
     function typeText(element, text, speed = 35){
+      clearTyping();
+      if(typingEl) typingEl.style.display = "block";
       element.textContent = "";
+
       let i = 0;
-      const timer = setInterval(() => {
-        element.textContent += text[i];
+      typingTimer = setInterval(() => {
+        element.textContent += text[i] ?? "";
         i++;
-        if(i >= text.length) clearInterval(timer);
+        if(i >= text.length){
+          clearTyping();
+        }
       }, speed);
     }
 
@@ -742,14 +847,146 @@
       });
     });
 
+    // Romantic action buttons
+    document.getElementById("romActions").addEventListener("click", (e)=>{
+      const btn = e.target.closest("button[data-action]");
+      if(!btn) return;
+
+      const a = btn.dataset.action;
+      const texts = {
+        kiss: "💗 A kiss for you 😚",
+        hug: "🫂 A warm hug for you 💗",
+        miss: "🥺 Missing you… come closer 💗"
+      };
+
+      message.textContent = texts[a] || "💗";
+      popHearts(18);
+      haptic(25);
+    });
+
+    // ===== Extra Effects: Confetti + Sparkles =====
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cctx = confettiCanvas.getContext("2d");
+    let confettiRAF = null;
+    let confettiPieces = [];
+
+    function resizeConfetti(){
+      const dpr = window.devicePixelRatio || 1;
+      confettiCanvas.width = Math.floor(innerWidth * dpr);
+      confettiCanvas.height = Math.floor(innerHeight * dpr);
+      cctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    resizeConfetti();
+    addEventListener("resize", resizeConfetti);
+
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function startConfettiBurst(durationMs = 1400){
+      confettiPieces = Array.from({length: 170}, () => ({
+        x: rand(innerWidth*0.15, innerWidth*0.85),
+        y: rand(-60, -10),
+        vx: rand(-2.5, 2.5),
+        vy: rand(2.5, 6.5),
+        r: rand(2, 5),
+        rot: rand(0, Math.PI*2),
+        vr: rand(-0.2, 0.2),
+        life: rand(0.9, 1.2),
+        shape: Math.random() > 0.5 ? "rect" : "dot"
+      }));
+
+      const start = performance.now();
+
+      function loop(t){
+        const elapsed = t - start;
+        cctx.clearRect(0,0,innerWidth,innerHeight);
+
+        confettiPieces.forEach(p=>{
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.03;
+          p.rot += p.vr;
+          p.life -= 0.008;
+
+          if(p.x < -20) p.x = innerWidth+20;
+          if(p.x > innerWidth+20) p.x = -20;
+
+          cctx.save();
+          cctx.translate(p.x, p.y);
+          cctx.rotate(p.rot);
+
+          const palette = ["#ff4d88","#ff7aa2","#6a5cff","#ffffff","#ffd1dc"];
+          cctx.fillStyle = palette[Math.floor(Math.random()*palette.length)];
+          cctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+
+          if(p.shape === "rect"){
+            cctx.fillRect(-p.r*1.5, -p.r, p.r*3, p.r*2);
+          } else {
+            cctx.beginPath();
+            cctx.arc(0,0,p.r,0,Math.PI*2);
+            cctx.fill();
+          }
+          cctx.restore();
+        });
+
+        confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < innerHeight+80);
+
+        if(elapsed < durationMs && confettiPieces.length){
+          confettiRAF = requestAnimationFrame(loop);
+        } else {
+          cctx.clearRect(0,0,innerWidth,innerHeight);
+          confettiPieces = [];
+          if(confettiRAF) cancelAnimationFrame(confettiRAF);
+          confettiRAF = null;
+        }
+      }
+
+      if(confettiRAF) cancelAnimationFrame(confettiRAF);
+      confettiRAF = requestAnimationFrame(loop);
+    }
+
+    // Sparkle trail
+    const sparkleChars = ["✨","💗","⭐","💖"];
+    let lastSparkleAt = 0;
+
+    function spawnSparkle(x,y){
+      const now = performance.now();
+      if(now - lastSparkleAt < 35) return;
+      lastSparkleAt = now;
+
+      const s = document.createElement("div");
+      s.className = "sparkle";
+      s.textContent = sparkleChars[Math.floor(Math.random()*sparkleChars.length)];
+      s.style.left = x + "px";
+      s.style.top = y + "px";
+      s.style.setProperty("--dx", `${rand(-30, 30)}px`);
+      s.style.setProperty("--dy", `${rand(-40, -10)}px`);
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(), 700);
+    }
+
+    addEventListener("mousemove", (e)=> spawnSparkle(e.clientX, e.clientY));
+    addEventListener("touchmove", (e)=>{
+      const t = e.touches[0];
+      if(t) spawnSparkle(t.clientX, t.clientY);
+    }, {passive:true});
+
+    // ===== Modes =====
     function showWaitMode(){
+      document.body.classList.remove("valentine");
+
       titleText.textContent = "🔒 Surprise Locked";
-      descText.innerHTML = "You unlocked the system ✅ but the surprise opens on <b>Feb 14</b> 💘";
-      loveTitle.textContent = "✅ Access Granted";
-      message.textContent = "Wait for your surprise on Valentine day 💖";
+      descText.innerHTML = "You unlocked the system ✅ but the surprise opens on <b>Feb 14</b> 💗";
+      loveTitle.textContent = "✅ Access Granted 💗";
+      message.textContent = "Wait for your surprise on Valentine day 💗";
+
       waitPill.style.display = "flex";
+      letterCard.style.display = "none";
+      clearLetterRotation();
+      clearTyping();
 
       loveBox.style.display = "block";
+      loveBox.classList.add("show");
+      lockBtn.style.display = "inline-flex";
       badText.style.display = "none";
 
       popHearts(14);
@@ -757,19 +994,30 @@
     }
 
     function showValentineMode(){
-      titleText.textContent = "💖 Valentine Mode";
-      descText.innerHTML = "It’s Feb 14 💘 Your special messages are ready.";
-      loveTitle.textContent = "💖 Happy Valentine’s Day";
-      message.textContent = "Scroll and enjoy your letters 💌";
+      document.body.classList.add("valentine");
+      haptic(40);
+
+      titleText.textContent = "💗 Valentine Mode";
+      descText.innerHTML = "It’s Feb 14 💗 Your special messages are ready.";
+      loveTitle.textContent = "💗 Happy Valentine’s Day";
+      message.textContent = timeGreeting();
+
       waitPill.style.display = "none";
+      letterCard.style.display = "block";
 
       loveBox.style.display = "block";
+      loveBox.classList.add("show");
+      lockBtn.style.display = "inline-flex";
       badText.style.display = "none";
 
-      letterCard.style.display = "block";
-      renderLetter(new Date().getMinutes() % loveLetters.length);
-      startLetterRotation();
+      const now = new Date();
+      if(now.getHours() === 0){
+        renderLetter(loveLetters.length - 1);
+      }else{
+        renderLetter(new Date().getMinutes() % loveLetters.length);
+      }
 
+      startLetterRotation();
       popHearts(18);
       startAnimation();
 
@@ -778,35 +1026,69 @@
       valSound.play().catch(()=>{});
     }
 
+    // ===== Lock / Unlock =====
     function unlockManual(){
       const val = (codeInput.value || "").trim().toUpperCase();
+
       if(val === SECRET_CODE){
         codeInput.value = "";
         badText.style.display = "none";
 
+        lockRow.style.display = "none";
+        hintText.style.display = "none";
+
         if(isValentineToday()){
           showValentineMode();
+          startConfettiBurst(1600); // ✅ only on Feb 14 unlock
+          haptic(60);
         }else{
           showWaitMode();
+          haptic(30);
         }
       }else{
         badText.style.display = "block";
         loveBox.style.display = "none";
+        loveBox.classList.remove("show");
       }
+    }
+
+    function lockApp(){
+      stopAnimation();
+      clearHearts();
+      clearLetterRotation();
+      clearTyping();
+      letterCard.style.display = "none";
+      waitPill.style.display = "none";
+      lockBtn.style.display = "none";
+
+      loveBox.style.display = "none";
+      loveBox.classList.remove("show");
+      badText.style.display = "none";
+      lockRow.style.display = "flex";
+      hintText.style.display = "block";
+      codeInput.value = "";
+
+      document.body.classList.remove("valentine");
+
+      titleText.textContent = "🔐 Private Message";
+      descText.innerHTML = "Only <b>my baby</b> can unlock this. Enter the secret code to continue.";
+      haptic(20);
     }
 
     unlockBtn.addEventListener("click", unlockManual);
     codeInput.addEventListener("keydown", (e)=>{ if(e.key === "Enter") unlockManual(); });
+    lockBtn.addEventListener("click", lockApp);
 
+    // ===== Countdown updates =====
     function updateAlarm(){
       const now = new Date();
       const diff = VALENTINE_DATE.getTime() - now.getTime();
 
       if(diff <= 0){
-        alarmTitle.textContent = "💖 It’s Valentine’s Day!";
-        alarmSub.textContent = "Unlock to open your surprise 💘";
-        alarmChip.textContent = "TODAY 💘";
-        alarmIcon.textContent = "💖";
+        alarmTitle.textContent = "💗 It’s Valentine’s Day!";
+        alarmSub.textContent = "Unlock to open your surprise 💗";
+        alarmChip.textContent = "TODAY 💗";
+        alarmIcon.textContent = "💗";
         return;
       }
 
@@ -817,13 +1099,6 @@
 
     updateAlarm();
     setInterval(updateAlarm, 1000);
-
-    // ✅ Register Service Worker (offline + install feel)
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(console.error);
-      });
-    }
   </script>
 </body>
 </html>
